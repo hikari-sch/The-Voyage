@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Folio — Aplikasi menulis novel dan cerita dengan AI Editor Gemini." />
+  <title>Folio — Novel & Cerita Studio</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══ TOP BAR ═══════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div>
+      <div class="topbar-logo">Folio</div>
+      <div class="topbar-sub">Novel &amp; Cerita Studio</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon" id="btn-settings" title="Pengaturan API">⚙</button>
+    </div>
+  </header>
+
+  <!-- ═══ NAV TABS ═══════════════════════════════════════════════ -->
+  <nav class="nav-tabs" role="tablist">
+    <div class="nav-tab active" data-page="draft" role="tab" tabindex="0">
+      <span class="tab-icon" aria-hidden="true">✏</span>Draft
+    </div>
+    <div class="nav-tab" data-page="chapters" role="tab" tabindex="0">
+      <span class="tab-icon" aria-hidden="true">📖</span>Bab Final
+    </div>
+    <div class="nav-tab" data-page="book" role="tab" tabindex="0">
+      <span class="tab-icon" aria-hidden="true">📚</span>Susun Buku
+    </div>
+  </nav>
+
+  <!-- ═══ PAGE 1: DRAFT ═══════════════════════════════════════════ -->
+  <main class="page active" id="page-draft" role="tabpanel">
+
+    <div class="draft-toolbar">
+      <button class="tool-btn" data-cmd="bold" title="Bold"><b>B</b></button>
+      <button class="tool-btn" data-cmd="italic" title="Italic"><i>I</i></button>
+      <button class="tool-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+      <button class="tool-btn" id="btn-indent" title="Indent paragraf">¶</button>
+      <button class="tool-btn" id="btn-quote" title="Kutipan">&ldquo;</button>
+      <button class="tool-btn" id="btn-save" style="margin-left:auto;" title="Simpan draft">💾 Simpan</button>
+      <button class="tool-btn" id="btn-promote" style="background:var(--ink);color:var(--gold-2);border-color:transparent;" title="Promosikan ke Bab Final">→ Final</button>
+    </div>
+
+    <div class="draft-meta">
+      <select class="draft-select" id="draft-select">
+        <option value="d1">Draft: Bab 1 — Fajar di Kota Tua</option>
+        <option value="d2">Draft: Bab 2 — Pertemuan Tak Terduga</option>
+        <option value="new">+ Buat Draft Baru...</option>
+      </select>
+    </div>
+
+    <input
+      class="inline-title"
+      id="draft-title"
+      value="Fajar di Kota Tua"
+      style="margin:12px 18px 4px;width:calc(100% - 36px);"
+      placeholder="Judul Draft..."
+    />
+
+    <textarea
+      class="editor-area"
+      id="editor"
+      spellcheck="false"
+      placeholder="Mulailah menulis kisahmu di sini… Pilih teks lalu gunakan AI Editor di bawah untuk menyempurnakan tulisanmu."
+    >Fajar baru saja menyeruak di balik atap-atap tua kota itu. Aruna berjalan menyusuri gang berbatu yang basah oleh embun semalam, sepatunya mengecipak pelan di antara keheningan pagi. Ia membawa serta selembar surat—surat yang belum berani ia buka sejak tiga hari lalu.
+
+"Kau tidak bisa terus menghindarinya," bisik Danang dari belakangnya.
+
+Aruna berhenti. Ia menoleh perlahan, menemukan sahabatnya itu berdiri dengan tangan dalam saku jaket lusuh warna abu. Wajahnya tenang seperti selalu, meski matanya menyimpan sesuatu yang Aruna belum bisa namakan.</textarea>
+
+    <div class="word-count-bar">
+      <span id="word-count">112 kata</span>
+      <span id="char-count">672 karakter</span>
+      <span style="color:var(--gold);font-size:10px;">✦ DRAFT</span>
+    </div>
+
+    <!-- AI EDITOR PANEL -->
+    <div class="ai-panel">
+      <div class="ai-panel-header">
+        <div class="ai-label">✦ AI Editor <span class="ai-badge">Gemini</span></div>
+        <span style="font-size:11px;color:var(--ink-3);">Pilih teks, lalu analisis</span>
+      </div>
+      <div id="api-warning-inline" class="api-warning" style="display:none;">
+        API Gemini belum diatur. <span class="api-link" id="warn-open-settings">Atur sekarang →</span>
+      </div>
+      <div class="ai-actions">
+        <button class="ai-action-btn" data-action="koreksi">🔍 Koreksi</button>
+        <button class="ai-action-btn" data-action="gaya">✨ Perbaiki Gaya</button>
+        <button class="ai-action-btn" data-action="diksi">📝 Saran Diksi</button>
+        <button class="ai-action-btn" data-action="lanjut">→ Lanjutkan</button>
+        <button class="ai-action-btn" data-action="ringkas">✂ Ringkas</button>
+        <button class="ai-action-btn" data-action="dramatisir">🔥 Dramatisir</button>
+      </div>
+      <div class="ai-result" id="ai-result">
+        Pilih teks di editor atau biarkan kosong untuk menganalisis seluruh teks, lalu klik salah satu aksi AI di atas.
+      </div>
+      <div class="ai-accept-row" id="ai-accept-row" style="display:none;">
+        <button class="btn-accept" id="btn-accept-ai">✓ Terapkan ke Editor</button>
+        <button class="btn-discard" id="btn-discard-ai">Abaikan</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══ PAGE 2: BAB FINAL ══════════════════════════════════════ -->
+  <main class="page" id="page-chapters" role="tabpanel">
+    <div class="page-header">
+      <div class="page-title">Bab Final</div>
+      <div class="page-subtitle">Bab yang telah selesai dikerjakan dan siap disusun</div>
+    </div>
+    <div class="page-body" id="chapters-list"></div>
+  </main>
+
+  <!-- ═══ PAGE 3: SUSUN BUKU ══════════════════════════════════════ -->
+  <main class="page" id="page-book" role="tabpanel">
+    <div class="page-header">
+      <div class="page-title">Susun Buku</div>
+      <div class="page-subtitle">Kompilasi dan ekspor novel lengkapmu</div>
+    </div>
+    <div class="page-body">
+
+      <div class="book-cover-preview">
+        <div class="book-cover-ornament">❧</div>
+        <div class="book-cover-title" id="book-title-preview">Bayangan di Ujung Fajar</div>
+        <div class="book-cover-divider"></div>
+        <div class="book-cover-author" id="book-author-preview">oleh Aruna W.</div>
+        <div class="book-cover-genre" id="book-genre-preview">Novel · Fiksi Sastra</div>
+      </div>
+
+      <div class="book-stats">
+        <div class="stat-card"><div class="stat-number" id="stat-chapters">5</div><div class="stat-label">Bab</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-words">24.8K</div><div class="stat-label">Kata</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-pages">~99</div><div class="stat-label">Halaman</div></div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <div class="setting-label">Judul Novel</div>
+            <input class="setting-input" id="book-title-input" value="Bayangan di Ujung Fajar" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div style="flex:1;">
+            <div class="setting-label">Nama Penulis</div>
+            <input class="setting-input" id="book-author-input" value="Aruna W." />
+          </div>
+          <div style="flex:1;">
+            <div class="setting-label">Genre</div>
+            <input class="setting-input" id="book-genre-input" value="Novel · Fiksi Sastra" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Urutan Bab</div>
+      <div id="book-chapters-list"></div>
+
+      <div class="section-label">Ekspor</div>
+      <div class="export-actions">
+        <button class="export-btn" id="export-txt">
+          <span class="export-icon">📄</span>
+          <div class="export-info">
+            <div class="export-name">Teks Biasa (.txt)</div>
+            <div class="export-desc">Seluruh isi novel tanpa format</div>
+          </div>
+          <span class="export-arrow">›</span>
+        </button>
+        <button class="export-btn" id="export-clipboard">
+          <span class="export-icon">📋</span>
+          <div class="export-info">
+            <div class="export-name">Salin ke Clipboard</div>
+            <div class="export-desc">Untuk paste ke Word, Google Docs, dll.</div>
+          </div>
+          <span class="export-arrow">›</span>
+        </button>
+        <button class="export-btn" id="export-pdf">
+          <span class="export-icon">🗒</span>
+          <div class="export-info">
+            <div class="export-name">PDF Buku (.pdf)</div>
+            <div class="export-desc">Siap cetak dengan layout buku</div>
+          </div>
+          <span class="export-arrow">›</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+</div><!-- /.app -->
+
+<!-- FAB -->
+<button class="fab" id="fab" aria-label="Tambah">✦</button>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-label="Pengaturan AI Editor">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Pengaturan AI Editor</div>
+
+    <div class="setting-row" style="flex-direction:column;gap:6px;">
+      <div class="setting-label">Gemini API Key</div>
+      <input class="setting-input" type="password" id="api-key-input" placeholder="Tempel API Key Gemini kamu…" autocomplete="off" />
+      <div class="setting-hint">
+        Dapatkan API Key gratis di
+        <a class="api-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio →</a>
+      </div>
+    </div>
+
+    <div class="setting-row" style="flex-direction:column;gap:6px;">
+      <div class="setting-label">Nama Pena / Penulis</div>
+      <input class="setting-input" id="author-setting" placeholder="Nama penulis…" value="Aruna W." />
+    </div>
+
+    <div class="setting-row" style="flex-direction:column;gap:6px;">
+      <div class="setting-label">Gaya Bahasa Preferensi</div>
+      <select class="setting-input" id="style-setting">
+        <option value="sastra">Sastra — Puitis &amp; bermakna</option>
+        <option value="modern">Modern — Ringan &amp; mengalir</option>
+        <option value="genre">Genre — Cepat &amp; menegangkan</option>
+        <option value="komedi">Komedi — Humoris &amp; segar</option>
+      </select>
+    </div>
+
+    <button class="btn-save-settings" id="btn-save-settings">Simpan Pengaturan</button>
+    <button class="btn-close-modal" id="btn-close-settings">Tutup</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- App Scripts -->
+<script src="/js/state.js"></script>
+<script src="/js/ai.js"></script>
+<script src="/js/chapters.js"></script>
+<script src="/js/book.js"></script>
+<script src="/js/app.js"></script>
+
+</body>
+</html>
